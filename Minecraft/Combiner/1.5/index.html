@@ -9,7 +9,6 @@
 <body class="dark-mode">
     <div class="container">
         <header>
-            <a class="back-link" href="../../../">← Alle Tools</a>
             <h1>Resourcepack Combiner</h1>
             <label class="dark-mode-toggle">
                 Dark Mode
@@ -83,15 +82,15 @@
                 <button id="saveSessionButton" class="action-button">Session speichern</button>
                 <button id="loadSessionButton" class="action-button">Session laden</button>
                 <input type="file" id="loadSessionInput" accept=".json" class="file-input hidden">
-                <button id="combineButton" class="combine-button" disabled>Packs zusammenführen</button>
+                <button id="combineButton" class="combine-button" disabled>Combine Resourcepacks</button>
             </div>
-            <p id="exportStatus" role="status"></p>
         </main>
         <footer>
             <p>© 2025 Resourcepack Combiner. Alle Rechte vorbehalten.</p>
         </footer>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <script src="combiner.js"></script>
 </body>
 </html>

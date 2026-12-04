@@ -11,7 +11,6 @@ PAGES = (
     "LettertoNumber/LettertoNumber_New_5.5.html",
     "Minecraft/Combiner/1.6/index.html",
     "Minecraft/Combiner/Creator (Beta)/1.0-beta.2/index.html",
-    "Prank-Links/1.1/index.html",
     "Roblox/Combined/1.0-beta.2/index.html",
     "Roblox/Join Game Link/1.1/index.html",
     "Roblox/Randome Game/1.1/index.html",

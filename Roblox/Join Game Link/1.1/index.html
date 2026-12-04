@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roblox Join-Link · Tools on Websites</title>
+  <link rel="stylesheet" href="../../../assets/tools.css">
+  <script src="public-place.js"></script>
+  <script type="module" src="join-link.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell shell--tool bar"><a class="brand" href="../../../"><span>EX</span> / Alle Tools</a></div></header>
+  <main class="shell shell--tool">
+    <div class="hero"><p class="eyebrow">Roblox · Version 1.1</p><h1>Join-Link</h1>
+    <p class="lead">Erstelle einen direkten App-Link und einen normalen Roblox-Weblink für dasselbe öffentliche Spiel.</p></div>
+    <section class="panel" aria-label="Roblox-Link erstellen">
+      <form id="join-form">
+        <div class="field"><label for="place">Roblox-Spiel-URL oder Place-ID</label>
+          <input id="place" type="text" autocomplete="off" spellcheck="false" placeholder="https://www.roblox.com/games/123456/…" aria-describedby="hint">
+          <small id="hint">Nur öffentliche Spielseiten. Privatserver- und Freigabe-Links werden nicht umgewandelt.</small>
+        </div>
+        <button type="submit">Links erstellen</button>
+      </form>
+      <div class="output" id="output" hidden>
+        <p>Place-ID: <strong class="mono" id="place-id"></strong></p>
+        <label for="app-link">App-Link</label>
+        <input id="app-link" class="mono" readonly>
+        <div class="actions">
+          <a class="button" id="open-app">In Roblox öffnen</a>
+          <button type="button" class="secondary" id="copy-app">App-Link kopieren</button>
+        </div>
+        <p class="muted" style="margin-top:.75rem">Falls der App-Link nicht startet, öffne die normale Spielseite. Zum Teilen empfiehlt Roblox einen offiziellen Freigabe-Link direkt in Roblox.</p>
+        <label for="web-link">Weblink</label>
+        <input id="web-link" class="mono" readonly>
+        <div class="actions">
+          <a class="button secondary" id="open-web">Roblox-Spielseite öffnen</a>
+          <button type="button" class="secondary" id="copy-web">Weblink kopieren</button>
+        </div>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <noscript>Für die Link-Erstellung muss JavaScript aktiviert sein.</noscript>
+    </section>
+  </main>
+</body>
+</html>

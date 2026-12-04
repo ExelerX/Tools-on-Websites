@@ -1,76 +1,37 @@
 # Tools on Websites
 
-[**Tool-Übersicht öffnen**](https://exelerx.github.io/Tools-on-Websites/) · Statische Browser-Tools von ExelerX.
+Statische Browser-Tools von **ExelerX** für Minecraft, Discord, Roblox und Text.
 
+Die [GitHub-Pages-Startseite](https://exelerx.github.io/Tools-on-Websites/) zeigt den veröffentlichten Stand. Eine neue Ausgabe auf einem Arbeitsbranch wird dadurch nicht automatisch veröffentlicht.
 
-### <font color="green">Minecraft Resource Pack Combiner</font>
+## Versionen in diesem Checkout
 
-#### [Resource Pack Combiner  1.4 (Kompact)](https://exelerx.github.io/Tools-on-Websites/Minecraft/Combiner/1.4/index.html)
+| Tool | Neue Version | Vorgänger |
+| --- | --- | --- |
+| [Tool-Übersicht](index.html) | 1.1 | Übersicht 1.0 |
+| Minecraft Resource Pack Combiner | [1.6](Minecraft/Combiner/1.6/index.html) | [1.5](Minecraft/Combiner/1.5/index.html) · [1.4 Kompakt](Minecraft/Combiner/1.4/index.html) |
+| Minecraft Resource Pack Creator | [1.0-beta.2](<Minecraft/Combiner/Creator (Beta)/1.0-beta.2/index.html>) | [Beta](<Minecraft/Combiner/Creator (Beta)/resourcepack-creator.html>) |
+| Discord Timestamp Picker | [1.2](Discord/1.2/index.html) | [1.1](Discord/index.html) |
+| Roblox Join-Link | [1.1](<Roblox/Join Game Link/1.1/index.html>) | [Original](<Roblox/Join Game Link/index.html>) |
+| Roblox Random Game | [1.1](<Roblox/Randome Game/1.1/index.html>) | [Original](<Roblox/Randome Game/index.html>) |
+| RBX Jump | [1.0-beta.2](Roblox/Combined/1.0-beta.2/index.html) | [Beta](Roblox/Combined/rbx-jump_beta.html) |
+| Letter to Number | [5.5](LettertoNumber/LettertoNumber_New_5.5.html) | [5.4](LettertoNumber/LettertoNumber_New_5.4.html) · [Original](LettertoNumber/LettertoNumber.html) |
+| Popup-Simulation | [1.1](Prank-Links/1.1/index.html) | Ältere Prank-Varianten bleiben im Archiv; sie öffnen zum Teil echte Popups oder spielen einen Überraschungseffekt ab. |
 
-`Bugs: None or Unknown`
+Die alten Dateipfade bleiben erhalten. Bei den unnummerierten Betas kennzeichnet `beta.2` die zweite öffentliche Entwicklungsausgabe des jeweiligen Tools; es ist keine stabile 1.0.
 
-#### [Resource Pack Combiner  1.5 (Advanced)](https://exelerx.github.io/Tools-on-Websites/Minecraft/Combiner/1.5/index.html)
+## Lokal ausprobieren
 
-`Bugs: (Beta) Some really small bugs`
+Im Repo-Ordner einen lokalen Webserver starten, damit Browser auch die JavaScript-Module laden:
 
-##### `--German--`
-#### [Resource Pack Creator](https://exelerx.github.io/Tools-on-Websites/Minecraft/Combiner/Creator%20(Beta)/resourcepack-creator.html)
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-`Bugs: Not tested yet, except picture, sound, and name/version`
+Danach [http://127.0.0.1:8000](http://127.0.0.1:8000) öffnen. Die Roblox-App kann nur auf einem Gerät mit passender Installation geöffnet werden. Für Live-Discovery in RBX Jump und für externe ZIP-Bibliotheken kann eine Internetverbindung erforderlich sein.
 
----
+Den statischen Pfadtest starten:
 
-### <font color="darkblue">Discord</font>
-
-#### [Discord Timestamp Picker  1.1](https://exelerx.github.io/Tools-on-Websites/Discord/index.html)
-
-`Bugs: None or Unknown`
-
----
-### <font color="white">Roblox</font>
-
-#### [Combined](https://exelerx.github.io/Tools-on-Websites/Roblox/Combined/rbx-jump_beta.html)
-
-`Bugs: Some`
-
-#### [Instant game join link Generator](https://exelerx.github.io/Tools-on-Websites/Roblox/Join%20Game%20Link/index.html)
-
-`Bugs: None or Unknown`
-
-#### [Join a Random Game](https://exelerx.github.io/Tools-on-Websites/Roblox/Randome%20Game/index.html) 
-
-`Bugs: None or Unknown`
-
----
-### <font color="green">Letter to Number:</font>
-
-
-#### [Origin](https://exelerx.github.io/Tools-on-Websites/LettertoNumber/LettertoNumber.html)
-
-`Bugs: None or Unknown`
-
-#### [Origin - New](https://exelerx.github.io/Tools-on-Websites/LettertoNumber/LettertoNumber_New_5.4.html)
-
-`Bugs: None or Unknown`
-
-#### [Jumpscrare Version  1.2](https://exelerx.github.io/Tools-on-Websites/LettertoNumber/Lettertonumber.html)
-
-`Bugs: None or Unknown`
-
----
-
-### <font color="orange">Prank Links:</font>
-
-#### <font color="red">NOT RECOMMENDED</font>
-
-#### [Website Spam](https://exelerx.github.io/Tools-on-Websites/Prank-Links/Window_Spam.html)
-
-`It opens the websites really fast, so be warned!!! The browser may automatically disable it!`
-
-`Bugs: None or Unknown`
-
-
-
----
-
-#### <font color="gold">Made by ___ExelerX___</font>
+```sh
+python3 tests/check-links.py
+```

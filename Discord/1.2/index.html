@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discord Timestamp Picker · Tools on Websites</title>
+  <link rel="stylesheet" href="../../assets/tools.css">
+  <script type="module" src="timestamp.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell shell--tool bar"><a class="brand" href="../../"><span>EX</span> / Alle Tools</a></div></header>
+  <main class="shell shell--tool">
+    <div class="hero"><p class="eyebrow">Discord · 1.2</p><h1>Timestamp Picker</h1>
+    <p class="lead">Wähle einen Zeitpunkt. Discord zeigt ihn beim Lesen in der jeweiligen lokalen Zeitzone an.</p></div>
+    <section class="panel" aria-label="Zeitstempel erstellen">
+      <div class="field"><label for="datetime">Datum und Uhrzeit</label>
+        <input id="datetime" type="datetime-local" step="1" required aria-describedby="zone">
+        <small id="zone">Eingabe in deiner lokalen Zeitzone.</small>
+        <label class="inline-control"><input id="utc" type="checkbox"> Uhrzeit in UTC eingeben</label>
+      </div>
+      <div class="field"><label for="format">Discord-Format</label>
+        <select id="format">
+          <option value="t">Kurze Uhrzeit</option>
+          <option value="T">Uhrzeit mit Sekunden</option>
+          <option value="d">Kurzes Datum</option>
+          <option value="D">Langes Datum</option>
+          <option value="f" selected>Datum und Uhrzeit</option>
+          <option value="F">Datum, Wochentag und Uhrzeit</option>
+          <option value="R">Relative Zeit</option>
+        </select>
+      </div>
+      <button class="secondary" id="now" type="button">Jetzt einsetzen</button>
+      <div class="output" id="output" hidden>
+        <p>Vorschau: <strong id="preview"></strong></p>
+        <label for="code">Code zum Einfügen</label>
+        <input class="mono" id="code" readonly>
+        <div class="actions">
+          <button id="copy" type="button">Code kopieren</button>
+          <button id="copy-share" class="secondary" type="button">Zeitpunkt als Link teilen</button>
+        </div>
+        <input id="share-link" class="mono" aria-label="Link zum Teilen" readonly hidden>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <noscript>Für die Berechnung muss JavaScript aktiviert sein.</noscript>
+    </section>
+  </main>
+</body>
+</html>

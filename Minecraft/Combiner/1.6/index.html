@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resource Pack Combiner 1.6 · Tools on Websites</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-mode">
+    <div class="container">
+        <header>
+            <a class="back-link" href="../../../">← Alle Tools</a>
+            <a class="back-link previous-link" href="../1.5/">Version 1.5</a>
+            <p class="version-tag">MINECRAFT JAVA · 1.6</p>
+            <h1>Resource Pack Combiner</h1>
+            <p class="intro">Packs zusammenführen, Prioritäten festlegen und das Ergebnis als ZIP exportieren.</p>
+            <label class="dark-mode-toggle">
+                Dark Mode
+                <input type="checkbox" id="darkModeToggle" checked>
+            </label>
+        </header>
+        <main>
+            <section class="section">
+                <h2 class="section-title">1. Version &amp; Metadaten</h2>
+                <label for="versionSelect" class="version-label">Minecraft-Version:</label>
+                <select id="versionSelect" class="version-select"></select>
+
+                <label for="authorInput" class="meta-label">Autor:</label>
+                <input type="text" id="authorInput" class="meta-input" placeholder="z. B. DeinName">
+
+                <label for="descriptionInput" class="meta-label">Beschreibung:</label>
+                <textarea id="descriptionInput" class="meta-textarea" rows="3" placeholder="Kurzbeschreibung deines Packs"></textarea>
+
+                <label for="logoInput" class="meta-label">Pack-Logo (optional):</label>
+                <input type="file" id="logoInput" accept="image/png" class="file-input">
+
+                <div id="logoPreviewContainer" class="logo-preview-container hidden">
+                    <span>Vorschau:</span>
+                    <img id="logoPreview" class="logo-preview" alt="Logo-Vorschau">
+                    <button id="clearLogo" class="action-button" type="button">Logo entfernen</button>
+                </div>
+
+                <div class="preset-container">
+                    <input type="text" id="presetNameInput" class="preset-input" placeholder="Preset-Name">
+                    <button id="savePresetButton" class="preset-button">Preset speichern</button>
+                    <select id="loadPresetSelect" class="preset-select">
+                        <option value="">Preset laden…</option>
+                    </select>
+                    <button id="deletePresetButton" class="preset-button" disabled>Preset löschen</button>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">2. Resourcepacks auswählen</h2>
+                <div id="dropZone" class="drop-zone">
+                    <button id="addFilesButton" class="action-button" type="button">ZIP-Dateien auswählen</button>
+                    <span>oder Packs hierher ziehen</span>
+                </div>
+                <div class="button-row">
+                    <button id="removeAllButton" class="action-button">Alles entfernen</button>
+                    <button id="undoButton" class="action-button" disabled>Rückgängig</button>
+                    <button id="redoButton" class="action-button" disabled>Wiederholen</button>
+                </div>
+                <input type="file" id="fileInput" multiple accept=".zip" class="file-input hidden">
+                <p id="fileHint" class="file-hint">Mindestens zwei Packs nötig</p>
+                <ul id="fileList" class="file-list"></ul>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">3. Konflikte (Doppelte Dateien)</h2>
+                <div id="conflictTools" class="conflict-tools" hidden>
+                    <label class="version-label" for="conflictQuery">Konflikte filtern</label>
+                    <input type="search" class="meta-input" id="conflictQuery" placeholder="Dateiname oder Pfad">
+                    <p id="conflictSummary" aria-live="polite"></p>
+                    <div class="button-row">
+                        <button class="action-button" id="preferFirst" type="button">Sichtbare: erstes Pack</button>
+                        <button class="action-button" id="preferLast" type="button">Sichtbare: letztes Pack</button>
+                    </div>
+                    <small>Die Schaltflächen ändern nur die gerade sichtbaren Konflikte. Einzelne Dateien kannst du darunter anpassen.</small>
+                </div>
+                <div id="conflictContainer" class="conflict-container">
+                    <p id="noConflicts" class="conflict-none">Keine Konflikte gefunden.</p>
+                    <ul id="conflictList" class="conflict-list"></ul>
+                </div>
+                <div class="legend">
+                    <span class="legend-item"><span class="status-indicator status-green"></span> Grün: Keine Konflikte  </span>
+                    <span class="legend-item"><span class="status-indicator status-yellow"></span> Gelb: Wenige Konflikte (1–5)  </span>
+                    <span class="legend-item"><span class="status-indicator status-red"></span> Rot: Viele Konflikte (> 5)</span>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">4. Effektive Dateien je Pack</h2>
+                <div id="dependencyContainer" class="dependency-container">
+                    <p>Öffne „Details“ bei einem Pack, um seine effektiven Dateien zu sehen.</p>
+                </div>
+            </section>
+
+            <div class="button-row bottom-row">
+                <button id="saveSessionButton" class="action-button">Session speichern</button>
+                <button id="loadSessionButton" class="action-button">Session laden</button>
+                <input type="file" id="loadSessionInput" accept=".json" class="file-input hidden">
+                <button id="combineButton" class="combine-button" disabled>Packs zusammenführen</button>
+            </div>
+            <p id="exportStatus" role="status"></p>
+        </main>
+        <footer>
+            <p>Von ExelerX · Dateien bleiben im Browser.</p>
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous"></script>
+    <script src="combiner.js"></script>
+</body>
+</html>

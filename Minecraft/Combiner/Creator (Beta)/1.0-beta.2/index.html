@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resource Pack Creator 1.0-beta.2 · Tools on Websites</title>
+  <link rel="stylesheet" href="../../../../assets/tools.css">
+  <link rel="stylesheet" href="creator.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous"></script>
+  <script type="module" src="creator.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell bar"><a class="brand" href="../../../../"><span>EX</span> / Alle Tools</a><a href="../resourcepack-creator.html">Alte Beta</a></div></header>
+  <main class="shell">
+    <div class="hero"><p class="eyebrow">Minecraft Java · 1.0-beta.2</p><h1>Resource Pack Creator</h1><p class="lead">Metadaten, Texturen und Sounds zum ZIP zusammenstellen. Deine Dateien bleiben im Browser.</p></div>
+    <div class="builder">
+      <form class="panel" id="builder">
+        <h2>1. Pack einstellen</h2>
+        <div class="field"><label for="name">Name für den Download</label><input id="name" placeholder="Mein Resource Pack" maxlength="80"></div>
+        <div class="field"><label for="description">Beschreibung im Spiel</label><textarea id="description" rows="2" maxlength="400"></textarea></div>
+        <div class="field"><label for="namespace">Namespace</label><input id="namespace" value="minecraft" maxlength="64" required aria-describedby="ns-help"><small id="ns-help">„minecraft“ für Vanilla-Ressourcen. Für eigene Assets kannst du einen eigenen Namespace wählen.</small></div>
+        <div class="field"><label for="version">Minecraft-Version oder manuelles Format</label>
+          <select id="version">
+            <option value="26.3" selected>26.3 · Ressourcenformat 97.1</option>
+            <option value="1.21.9">1.21.9 · Ressourcenformat 69.0</option>
+            <option value="1.21.4">1.21.4 · Ressourcenformat 46</option>
+            <option value="1.21">1.21 · Ressourcenformat 34</option>
+            <option value="modern">Modernes Format manuell</option>
+            <option value="legacy">Altes Format manuell</option>
+          </select>
+        </div>
+        <div id="modern-formats" class="fields">
+          <div class="field"><label for="min-modern">Min. Format</label><input id="min-modern" placeholder="97.1"></div>
+          <div class="field"><label for="max-modern">Max. Format</label><input id="max-modern" placeholder="97.1"></div>
+        </div>
+        <div id="legacy-formats" hidden>
+          <div class="field"><label for="legacy-format">Format</label><input id="legacy-format" type="number" min="1" max="64" step="1"></div>
+          <div class="fields">
+            <div class="field"><label for="min-legacy">Kompatibel ab (optional)</label><input id="min-legacy" type="number" min="18" max="64" step="1"></div>
+            <div class="field"><label for="max-legacy">Kompatibel bis (optional)</label><input id="max-legacy" type="number" min="18" max="64" step="1"></div>
+          </div>
+        </div>
+        <h2>2. Dateien hinzufügen</h2>
+        <div class="field"><label for="icon">Pack-Logo (PNG oder JPEG)</label><input id="icon" type="file" accept="image/png,image/jpeg"><label class="check"><input id="resize" type="checkbox" checked> Logo auf 256 × 256 skalieren</label></div>
+        <div class="fields">
+          <div class="field"><label for="block">Blocktexturen</label><input id="block" data-files="block" type="file" accept=".png,.mcmeta" multiple></div>
+          <div class="field"><label for="item">Itemtexturen</label><input id="item" data-files="item" type="file" accept=".png,.mcmeta" multiple></div>
+          <div class="field"><label for="gui">GUI-Texturen</label><input id="gui" data-files="gui" type="file" accept=".png,.mcmeta" multiple></div>
+          <div class="field"><label for="misc">Sonstige Texturen</label><input id="misc" data-files="misc" type="file" accept=".png,.mcmeta" multiple></div>
+        </div>
+        <div class="field"><label for="custom-path">ZIP-Ordner für zusätzliche Dateien</label><input id="custom-path" value="assets/minecraft/textures/entity" maxlength="256"></div>
+        <div class="field"><label for="custom">Dateien für diesen Ordner</label><input id="custom" data-files="custom" type="file" multiple></div>
+        <div class="field"><label for="sounds">Sounds (.ogg)</label><input id="sounds" type="file" accept=".ogg,audio/ogg" multiple><small>Event und Pfad werden vorgeschlagen. Das Tool konvertiert keine Audiodateien.</small></div>
+        <div id="sound-settings"></div>
+        <div class="actions"><button type="submit" id="download" disabled>ZIP herunterladen</button><button type="reset" class="secondary">Alles zurücksetzen</button></div>
+        <p id="export-status" class="status" role="status"></p>
+        <noscript>Für die ZIP-Erstellung muss JavaScript aktiviert sein.</noscript>
+      </form>
+      <section class="panel review" aria-labelledby="review-title">
+        <h2 id="review-title">3. ZIP vorab prüfen</h2>
+        <p id="summary" class="muted" role="status"></p>
+        <ul id="errors" class="errors"></ul>
+        <ul id="files" class="file-list"></ul>
+        <details><summary>pack.mcmeta anzeigen</summary><pre id="metadata"></pre></details>
+        <p class="muted format-note"><a href="https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-9">Hinweise zum modernen Pack-Format</a> · <a href="https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3">Versionshinweise zu 26.3</a></p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="shell">Von ExelerX · Nur für Minecraft Java Edition</div></footer>
+</body>
+</html>

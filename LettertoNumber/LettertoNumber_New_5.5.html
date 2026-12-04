@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Unicode-Text und Zahlencodes direkt im Browser umwandeln.">
+  <title>Letter to Number 5.5 · Tools on Websites</title>
+  <link rel="stylesheet" href="../assets/tools.css">
+  <script defer src="translator-5.5.js"></script>
+  <style>
+    .translator-fields, .translator-config { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+    .translator-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .5rem 1rem; }
+    .translator-heading .field { width: min(100%, 10rem); }
+    .translator-fields textarea { display: block; width: 100%; min-width: 0; min-height: 10rem; resize: vertical; padding: .65rem .75rem; background: var(--inset); color: var(--text); border: 1px solid var(--line); border-radius: .55rem; font: inherit; overflow-wrap: anywhere; }
+    .translator-fields textarea.mono { font-family: ui-monospace, monospace; }
+    .translator-fields textarea[aria-invalid="true"] { border-color: var(--error); }
+    .translator-fields .muted { font-size: .9rem; }
+    .translator-note { margin: .7rem 0 0; }
+    .translator-stats { display: block; margin-top: .3rem; }
+    button:disabled { opacity: .55; cursor: default; }
+    button:disabled:hover { filter: none; }
+    @media (max-width: 42rem) {
+      .translator-fields, .translator-config { grid-template-columns: 1fr; gap: 0; }
+      .translator-fields textarea { min-height: 7rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header"><div class="shell bar">
+    <a class="brand" href="../"><span>EX</span> / <span data-ui="back">Alle Tools</span></a>
+    <a href="./LettertoNumber_New_5.4.html" data-ui="archive">Version 5.4</a>
+  </div></header>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">Unicode · Version 5.5</p>
+      <h1>Letter to Number</h1>
+      <p class="lead" data-ui="lead">Wandle Text, Emojis und Leerzeichen in Zahlencodes um und wieder zurück.</p>
+    </header>
+    <section class="panel" aria-labelledby="translator-heading">
+      <div class="translator-heading">
+        <h2 id="translator-heading" data-ui="converter">Konverter</h2>
+        <div class="field">
+          <label for="translator-language" data-ui="language">Sprache</label>
+          <select id="translator-language">
+            <option value="de" lang="de">Deutsch</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </div>
+      </div>
+      <div class="translator-config">
+        <div class="field">
+          <label for="translator-direction" data-ui="direction">Richtung</label>
+          <select id="translator-direction">
+            <option value="encode" data-ui="encode">Text → Zahlen</option>
+            <option value="decode" data-ui="decode">Zahlen → Text</option>
+          </select>
+        </div>
+        <div class="field" id="translator-separator-field">
+          <label for="translator-separator" data-ui="separator">Trennzeichen</label>
+          <select id="translator-separator">
+            <option value="space" data-ui="space">Leerzeichen</option>
+            <option value="comma" data-ui="comma">Komma</option>
+            <option value="line" data-ui="line">Zeilenumbruch</option>
+          </select>
+        </div>
+        <div class="field" id="translator-notation-field">
+          <label for="translator-notation" data-ui="notation">Zahlenformat</label>
+          <select id="translator-notation">
+            <option value="decimal" data-ui="decimal">Dezimal, z. B. 65</option>
+            <option value="hex" data-ui="hex">Hexadezimal, z. B. U+0041</option>
+          </select>
+        </div>
+      </div>
+      <div class="translator-fields">
+        <div class="field">
+          <label id="translator-input-label" for="translator-input">Text</label>
+          <textarea id="translator-input" autocomplete="off" spellcheck="false" aria-describedby="translator-hint" placeholder="Hallo 👋"></textarea>
+          <small id="translator-hint">Leerzeichen und Zeilenumbrüche bleiben Teil der Eingabe.</small>
+        </div>
+        <div class="field">
+          <label id="translator-output-label" for="translator-output">Zahlencodes</label>
+          <textarea class="mono" id="translator-output" readonly aria-describedby="translator-stats"></textarea>
+          <small class="translator-stats" id="translator-stats"></small>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="translator-copy" type="button" disabled data-ui="copy">Ergebnis kopieren</button>
+        <button id="translator-swap" class="secondary" type="button" disabled data-ui="swap">Ergebnis zurückwandeln</button>
+        <button id="translator-save" class="secondary" type="button" disabled data-ui="save">Als TXT speichern</button>
+      </div>
+      <p class="status" id="translator-status" role="status"></p>
+      <p class="muted translator-note" data-ui="privacy">Die Umwandlung läuft lokal im Browser. Das ist keine Verschlüsselung.</p>
+      <noscript>Für die Umwandlung muss JavaScript aktiviert sein. JavaScript is required to convert text.</noscript>
+    </section>
+  </main>
+</body>
+</html>

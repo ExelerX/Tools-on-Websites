@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roblox-Spiele auslosen · Tools on Websites</title>
+  <link rel="stylesheet" href="../../../assets/tools.css">
+  <style>
+    textarea { display: block; width: 100%; min-height: 8rem; resize: vertical; font: inherit; color: var(--text); background: var(--inset); border: 1px solid var(--line); border-radius: .55rem; padding: .6rem .75rem; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    #picked { overflow-wrap: anywhere; }
+  </style>
+  <script src="../../Join%20Game%20Link/1.1/public-place.js"></script>
+  <script src="random.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="shell shell--tool bar"><a class="brand" href="../../../"><span>EX</span> / Alle Tools</a></div></header>
+  <main class="shell shell--tool">
+    <div class="hero"><p class="eyebrow">Roblox · Version 1.1</p><h1>Zufälliges Spiel</h1>
+      <p class="lead">Lose aus deiner eigenen Spieleliste. Jedes Spiel kommt pro Runde nur einmal dran.</p>
+    </div>
+    <section class="panel" aria-label="Spieleliste und Auslosung">
+      <form id="pool-form">
+        <div class="field">
+          <label for="pool">Deine Spieleliste</label>
+          <textarea id="pool" rows="5" spellcheck="false" maxlength="40000" placeholder="Eine Roblox-Spiel-URL oder Place-ID pro Zeile" aria-describedby="hint"></textarea>
+          <small id="hint">Bis zu 100 öffentliche Spiele. Die Liste bleibt in diesem Browser; zum Auslosen wird keine Roblox-API aufgerufen. Die Place-IDs werden dabei nicht online überprüft.</small>
+        </div>
+        <div class="actions">
+          <button class="secondary" type="submit">Liste übernehmen</button>
+          <button type="button" id="draw" disabled>Spiel auslosen</button>
+        </div>
+      </form>
+      <p class="status" id="pool-status" role="status"></p>
+      <div class="output" id="result" hidden>
+        <p>Gezogen: <strong class="mono" id="picked"></strong></p>
+        <div class="actions">
+          <a class="button" id="open-app">In Roblox öffnen</a>
+          <a class="button secondary" id="open-web">Spielseite öffnen</a>
+        </div>
+      </div>
+      <noscript>Für die Auslosung muss JavaScript aktiviert sein.</noscript>
+    </section>
+  </main>
+</body>
+</html>

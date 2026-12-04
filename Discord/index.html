@@ -1,118 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <title>Discord Timestamp Picker</title>
-  <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Montserrat', sans-serif; background: #1e1e1e; color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-    h1 { margin-top: 2rem; font-size: 2rem; text-align: center; }
-    .container { width: 90%; max-width: 400px; margin: 2rem auto; background: #2a2a2a; border-radius: 8px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-    label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
-    input, select { width: 100%; padding: 0.5rem; margin-bottom: 1rem; border: none; border-radius: 4px; background: #3a3a3a; color: #fff; font-size: 1rem; outline: none; }
-    .btn { background: #5865F2; color: #fff; border: none; border-radius: 4px; padding: 0.75rem 1.25rem; margin-right: 0.5rem; margin-bottom: 0.5rem; cursor: pointer; font-size: 1rem; font-weight: 600; transition: background 0.2s ease-in-out; }
-    .btn:hover { background: #4752c4; }
-    #result { margin-top: 1rem; font-weight: 600; font-size: 1.1rem; word-wrap: break-word; }
-    #footer { margin-top: auto; padding: 1rem; text-align: center; font-size: 0.8rem; color: #999; }
-    #footer a { color: #5865F2; text-decoration: none; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discord Timestamp Picker · Tools on Websites</title>
+  <link rel="stylesheet" href="../assets/tools.css">
+  <script type="module" src="timestamp.js"></script>
 </head>
 <body>
-  <h1>Discord Timestamp Picker</h1>
-  <div class="container">
-    <label for="datetime">Datum & Uhrzeit wählen:</label>
-    <input type="datetime-local" id="datetime">
-
-    <label for="formatSelect">Format wählen:</label>
-    <select id="formatSelect"></select>
-
-    <button class="btn" onclick="showTimestamp()">Anzeigen</button>
-    <button class="btn" onclick="copyTimestamp()">Kopieren</button>
-
-    <div id="result"></div>
-  </div>
-
-  <div id="footer">&copy; 2025 - <a href="#">Timestamp Picker</a></div>
-
-  <script>
-    const formats = ['t','T','d','D','f','F','R'];
-    const locale = navigator.language || 'de-DE';
-
-    function populateFormats(date, prevFmt) {
-      const select = document.getElementById('formatSelect');
-      select.innerHTML = '';
-      formats.forEach(fmt => {
-        const opt = document.createElement('option');
-        opt.value = fmt;
-        opt.textContent = discordFormat(date, fmt);
-        select.appendChild(opt);
-      });
-      select.value = formats.includes(prevFmt) ? prevFmt : formats[0];
-    }
-
-    function showTimestamp() {
-      const dtInput = document.getElementById('datetime').value;
-      const date = dtInput ? new Date(dtInput) : new Date();
-      const prevFmt = document.getElementById('formatSelect').value;
-      populateFormats(date, prevFmt);
-      const fmt = document.getElementById('formatSelect').value;
-      const ts = Math.floor(date.getTime() / 1000);
-      document.getElementById('result').innerHTML = `<code>&lt;t:${ts}:${fmt}&gt;</code>`;
-    }
-
-    function discordFormat(date, fmt) {
-      const now = Date.now();
-      const diff = Math.floor((date.getTime() - now) / 1000);
-      const absDiff = Math.abs(diff);
-      switch (fmt) {
-        case 't':
-          return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-        case 'T':
-          return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        case 'd':
-          return date.toLocaleDateString(locale);
-        case 'D':
-          return date.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
-        case 'f':
-          return `${date.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })} ${date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`;
-        case 'F':
-          return `${date.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })} ${date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
-        case 'R':
-          if (absDiff < 60) {
-            return diff >= 0 ? `in ${absDiff} Sekunden` : `vor ${absDiff} Sekunden`;
-          }
-          if (absDiff < 3600) {
-            const m = Math.floor(absDiff / 60);
-            return diff >= 0 ? `in ${m} Minuten` : `vor ${m} Minuten`;
-          }
-          if (absDiff < 86400) {
-            const h = Math.floor(absDiff / 3600);
-            return diff >= 0 ? `in ${h} Stunden` : `vor ${h} Stunden`;
-          }
-          const d = Math.floor(absDiff / 86400);
-          return diff >= 0 ? `in ${d} Tagen` : `vor ${d} Tagen`;
-        default:
-          return '';
-      }
-    }
-
-    function copyTimestamp() {
-      const text = document.getElementById('result').textContent;
-      if (!text) return alert('Kein Timestamp!');
-      navigator.clipboard.writeText(text).then(() => alert('Timestamp kopiert!')).catch(() => alert('Fehler beim Kopieren'));
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const input = document.getElementById('datetime');
-      const now = new Date();
-      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-      input.value = now.toISOString().slice(0, 16);
-      input.addEventListener('input', showTimestamp);
-      showTimestamp();
-      setInterval(showTimestamp, 1000);
-    });
-  </script>
+  <header class="site-header"><div class="shell shell--tool bar"><a class="brand" href="../"><span>EX</span> / Alle Tools</a></div></header>
+  <main class="shell shell--tool">
+    <div class="hero"><p class="eyebrow">Discord</p><h1>Timestamp Picker</h1>
+    <p class="lead">Wähle einen Zeitpunkt. Discord zeigt ihn beim Lesen in der jeweiligen lokalen Zeitzone an.</p></div>
+    <section class="panel" aria-label="Zeitstempel erstellen">
+      <div class="field"><label for="datetime">Datum und Uhrzeit</label>
+        <input id="datetime" type="datetime-local" step="1" required aria-describedby="zone">
+        <small id="zone">Eingabe in deiner lokalen Zeitzone.</small>
+      </div>
+      <div class="field"><label for="format">Discord-Format</label>
+        <select id="format">
+          <option value="t">Kurze Uhrzeit</option>
+          <option value="T">Uhrzeit mit Sekunden</option>
+          <option value="d">Kurzes Datum</option>
+          <option value="D">Langes Datum</option>
+          <option value="f" selected>Datum und Uhrzeit</option>
+          <option value="F">Datum, Wochentag und Uhrzeit</option>
+          <option value="R">Relative Zeit</option>
+        </select>
+      </div>
+      <button class="secondary" id="now" type="button">Jetzt einsetzen</button>
+      <div class="output" id="output" hidden>
+        <p>Vorschau: <strong id="preview"></strong></p>
+        <label for="code">Code zum Einfügen</label>
+        <input class="mono" id="code" readonly>
+        <button id="copy" type="button">Code kopieren</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <noscript>Für die Berechnung muss JavaScript aktiviert sein.</noscript>
+    </section>
+  </main>
 </body>
 </html>

@@ -32,7 +32,7 @@ let filesArray = [];
 let previews = {};
 let filePathMaps = {};
 let zipMap = {};
-let conflictResolution = {};
+let conflictResolution = Object.create(null);
 let conflictCountPerPack = {};
 let history = [];
 let historyIndex = -1;
@@ -69,7 +69,7 @@ function populateVersionSelect() {
 }
 populateVersionSelect();
 
-const isDarkModeEnabled = () => localStorage.getItem('darkMode') === 'enabled';
+const isDarkModeEnabled = () => localStorage.getItem('darkMode') !== 'disabled';
 const setDarkMode = (enabled) => {
     if (enabled) {
         document.body.classList.add('dark-mode');
@@ -81,15 +81,10 @@ const setDarkMode = (enabled) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (isDarkModeEnabled()) {
-        darkModeToggle.checked = true;
-        setDarkMode(true);
-    } else {
-        darkModeToggle.checked = true;
-        setDarkMode(true);
-    }
+    darkModeToggle.checked = isDarkModeEnabled();
+    setDarkMode(darkModeToggle.checked);
+    pushHistory();
     loadPresets();
-    updateHistory();
 });
 
 darkModeToggle.addEventListener('change', () => {
@@ -101,10 +96,23 @@ darkModeToggle.addEventListener('change', () => {
 addFilesButton.addEventListener('click', () => fileInput.click());
 
 fileInput.addEventListener('change', async () => {
-    const newFiles = Array.from(fileInput.files).filter(f => !filesArray.some(x => x.name === f.name));
+    const seen = new Set(filesArray.map(file => file.name));
+    const newFiles = Array.from(fileInput.files).filter(file => {
+        if (seen.has(file.name)) return false;
+        seen.add(file.name);
+        return true;
+    });
+    fileInput.value = '';
     if (newFiles.length === 0) return;
     filesArray = filesArray.concat(newFiles);
     await loadPreviewsAndPaths(newFiles);
+    const invalid = newFiles.filter(file => !Object.hasOwn(zipMap, file.name));
+    if (invalid.length) {
+        filesArray = filesArray.filter(file => !invalid.includes(file));
+        setExportStatus('Nicht lesbare ZIP-Dateien: ' + invalid.map(file => file.name).join(', '));
+    } else {
+        setExportStatus('');
+    }
     renderFileList();
     detectConflicts();
     updateCombineState();
@@ -191,6 +199,7 @@ async function loadPreviewsAndPaths(list) {
             });
             filePathMaps[file.name] = paths;
         } catch {
+            delete zipMap[file.name];
             previews[file.name] = null;
             filePathMaps[file.name] = [];
         }
@@ -212,23 +221,40 @@ function renderFileList() {
         const statusIndicator = `<div class="status-indicator ${statusClass}"></div>`;
 
         const img = previews[file.name]
-            ? `<img src="${previews[file.name]}" alt="Pack Vorschau">`
-            : '<img src="default-preview.png" alt="Keine Vorschau">';
+            ? `<img src="${previews[file.name]}" alt="">`
+            : '';
 
         li.innerHTML = `
             <div class="file-item-content">
                 ${statusIndicator}
                 ${img}
-                <span class="file-name">${file.name}</span>
+                <span class="file-name"></span>
             </div>
-            <button class="remove-btn" data-index="${index}">Entfernen</button>
+            <div class="pack-controls">
+                <button class="action-button pack-up" type="button" aria-label="Pack nach oben">↑</button>
+                <button class="action-button pack-down" type="button" aria-label="Pack nach unten">↓</button>
+                <button class="action-button pack-details" type="button">Details</button>
+                <button class="remove-btn" type="button" data-index="${index}">Entfernen</button>
+            </div>
         `;
 
+        li.querySelector('.file-name').textContent = file.name;
         li.addEventListener('dragstart', (e) => handleDragStart(e, index));
         li.addEventListener('dragover', handleDragOver);
         li.addEventListener('drop', (e) => handleDrop(e, index));
         li.addEventListener('dragend', handleDragEnd);
-        li.addEventListener('click', () => showDependencies(file.name));
+        li.querySelector('.pack-details').addEventListener('click', () => showDependencies(file.name));
+        for (const [selector, delta] of [['.pack-up', -1], ['.pack-down', 1]]) {
+            const button = li.querySelector(selector);
+            const target = index + delta;
+            button.disabled = target < 0 || target >= filesArray.length;
+            button.addEventListener('click', () => {
+                movePack(index, target);
+                const moved = fileList.children[target];
+                const same = moved.querySelector(selector);
+                (same.disabled ? moved.querySelector('.pack-details') : same).focus();
+            });
+        }
 
         fileList.appendChild(li);
     });
@@ -264,9 +290,15 @@ function handleDragOver(e) {
 
 function handleDrop(e, droppedIndex) {
     e.preventDefault();
-    const draggedFile = filesArray[draggedIndex];
-    filesArray.splice(draggedIndex, 1);
-    filesArray.splice(droppedIndex, 0, draggedFile);
+    const from = draggedIndex;
+    draggedIndex = null;
+    movePack(from, droppedIndex);
+}
+
+function movePack(from, to) {
+    if (!Number.isInteger(from) || from === to || !filesArray[from] || !filesArray[to]) return;
+    const [file] = filesArray.splice(from, 1);
+    filesArray.splice(to, 0, file);
     renderFileList();
     detectConflicts();
     updateCombineState();
@@ -275,18 +307,15 @@ function handleDrop(e, droppedIndex) {
 }
 
 function handleDragEnd() {
+    draggedIndex = null;
     document.querySelectorAll('.file-item').forEach(item => item.classList.remove('over', 'dragging'));
 }
 
 function updateCombineState() {
-    if (filesArray.length >= 2) {
-        combineButton.disabled = false;
-        fileHint.style.opacity = 0;
-        setTimeout(() => { fileHint.style.visibility = 'hidden'; }, 300);
-    } else {
-        combineButton.disabled = true;
-        fileHint.style.visibility = 'visible';
-        fileHint.style.opacity = 1;
+    const ready = filesArray.length >= 2 && filesArray.every(file => Object.hasOwn(zipMap, file.name));
+    combineButton.disabled = !ready;
+    fileHint.hidden = ready;
+    if (!ready) {
         conflictList.innerHTML = '';
         noConflicts.textContent = 'Keine Konflikte gefunden.';
         dependencyContainer.innerHTML = '<p>Wähle ein Pack, um Abhängigkeiten zu sehen.</p>';
@@ -296,10 +325,11 @@ function updateCombineState() {
 // ---- Konflikt-Management ----
 
 function detectConflicts() {
-    const pathCount = {};
+    const pathCount = Object.create(null);
     filesArray.forEach(file => {
         const paths = filePathMaps[file.name] || [];
         paths.forEach(p => {
+            if (p === 'pack.mcmeta') return;
             if (!pathCount[p]) pathCount[p] = [];
             pathCount[p].push(file.name);
         });
@@ -308,47 +338,48 @@ function detectConflicts() {
         .filter(([path, names]) => names.length > 1)
         .map(([path, names]) => ({ path, names }));
 
-    conflictList.innerHTML = '';
-    conflictResolution = {};
-    conflictCountPerPack = {};
+    const previous = conflictResolution;
+    conflictList.replaceChildren();
+    conflictResolution = Object.create(null);
+    conflictCountPerPack = Object.create(null);
+    noConflicts.textContent = conflicts.length ? '' : 'Keine Konflikte gefunden.';
 
-    if (conflicts.length === 0) {
-        noConflicts.textContent = 'Keine Konflikte gefunden.';
-        filesArray.forEach(f => conflictCountPerPack[f.name] = 0);
-        renderFileList();
-        return;
-    }
-    noConflicts.textContent = '';
-    filesArray.forEach(f => conflictCountPerPack[f.name] = 0);
-    conflicts.forEach(conf => {
-        conf.names.forEach(name => {
+    for (const { path, names } of conflicts) {
+        for (const name of names) {
             conflictCountPerPack[name] = (conflictCountPerPack[name] || 0) + 1;
-        });
-    });
-    conflicts.forEach(conf => {
+        }
         const li = document.createElement('li');
-        li.innerHTML = `
-            <span class="conflict-path">${conf.path}</span>
-            <select class="conflict-select" data-path="${conf.path}">
-                <option value="">Entfernen</option>
-                ${conf.names.map(n => `<option value="${n}">Behalte aus: ${n}</option>`).join('')}
-            </select>
-        `;
-        conflictList.appendChild(li);
-    });
-    document.querySelectorAll('.conflict-select').forEach(sel => {
-        sel.addEventListener('change', () => {
-            const path = sel.getAttribute('data-path');
-            conflictResolution[path] = sel.value === '' ? null : sel.value;
+        const label = document.createElement('label');
+        label.className = 'conflict-path';
+        label.textContent = path;
+        const select = document.createElement('select');
+        select.className = 'conflict-select';
+        select.id = 'conflict-' + conflictList.children.length;
+        label.htmlFor = select.id;
+        select.append(new Option('Erstes Pack verwenden', 'default'), new Option('Datei entfernen', 'remove'));
+        names.forEach((name, index) => select.append(new Option('Behalte aus: ' + name, String(index))));
+        if (Object.hasOwn(previous, path)) {
+            const saved = previous[path];
+            if (saved === null || names.includes(saved)) {
+                conflictResolution[path] = saved;
+                select.value = saved === null ? 'remove' : String(names.indexOf(saved));
+            }
+        }
+        select.addEventListener('change', () => {
+            if (select.value === 'default') delete conflictResolution[path];
+            else conflictResolution[path] = select.value === 'remove' ? null : names[Number(select.value)];
+            updateDependencyView();
         });
-    });
+        li.append(label, select);
+        conflictList.append(li);
+    }
     renderFileList();
 }
 
 // ---- Combine-Funktion ----
 
 combineButton.addEventListener('click', async () => {
-    if (filesArray.length < 2) return;
+    if (filesArray.length < 2 || filesArray.some(file => !Object.hasOwn(zipMap, file.name))) return;
 
     const selectedVersion = versionSelect.value;
     const packFormat = versionPackFormatMap[selectedVersion] || 18;
@@ -359,7 +390,7 @@ combineButton.addEventListener('click', async () => {
         if (!loadedZip) continue;
         loadedZip.forEach((entryPath, fileData) => {
             if (fileData.dir) return;
-            if (conflictResolution.hasOwnProperty(entryPath)) {
+            if (Object.hasOwn(conflictResolution, entryPath)) {
                 const choice = conflictResolution[entryPath];
                 if (choice === null) return;
                 if (choice !== file.name) return;
@@ -380,31 +411,34 @@ combineButton.addEventListener('click', async () => {
     zipOut.file('pack.mcmeta', JSON.stringify(mcmetaContent, null, 2));
 
     const logoFile = logoInput.files[0];
-    if (logoFile) {
-        const reader = new FileReader();
-        reader.onload = () => {
-            const base64 = reader.result.split(',')[1];
-            const blob = base64ToBlob(base64, 'image/png');
-            zipOut.file('pack_logo.png', blob);
-            finalizeZip(zipOut);
-        };
-        reader.readAsDataURL(logoFile);
-    } else {
-        finalizeZip(zipOut);
+    if (logoFile) zipOut.file('pack.png', logoFile);
+
+    combineButton.disabled = true;
+    setExportStatus('ZIP wird erstellt …');
+    try {
+        const blob = await zipOut.generateAsync({ type: 'blob' });
+        downloadBlob(blob, 'combined-resourcepack.zip');
+        setExportStatus('ZIP erstellt.');
+    } catch {
+        setExportStatus('Die ZIP-Datei konnte nicht erstellt werden.');
+    } finally {
+        updateCombineState();
     }
 });
 
-function finalizeZip(zipOut) {
-    zipOut.generateAsync({ type: 'blob' }).then(contentBlob => {
-        const url = URL.createObjectURL(contentBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'combined-resourcepack.zip';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    });
+const setExportStatus = message => {
+    document.getElementById('exportStatus').textContent = message;
+};
+
+function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function base64ToBlob(base64, mime) {
@@ -519,41 +553,35 @@ deletePresetButton.addEventListener('click', () => {
 
 // ---- Session speichern / laden ----
 
-saveSessionButton.addEventListener('click', () => {
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+saveSessionButton.addEventListener('click', async () => {
+    saveSessionButton.disabled = true;
     const sessionData = {
         version: versionSelect.value,
         author: authorInput.value,
         description: descriptionInput.value,
-        conflictResolution,
-        files: []
+        conflictResolution: { ...conflictResolution }
     };
-    const readers = [];
-    filesArray.forEach(file => {
-        const reader = new FileReader();
-        readers.push(
-            new Promise(resolve => {
-                reader.onload = () => {
-                    sessionData.files.push({
-                        name: file.name,
-                        data: reader.result.split(',')[1]
-                    });
-                    resolve();
-                };
-                reader.readAsDataURL(file);
-            })
-        );
-    });
-    Promise.all(readers).then(() => {
-        const blob = new Blob([JSON.stringify(sessionData)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'rpcombiner_session.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    });
+    try {
+        sessionData.files = await Promise.all(filesArray.map(async file => ({
+            name: file.name,
+            data: await fileToBase64(file)
+        })));
+        downloadBlob(new Blob([JSON.stringify(sessionData)], { type: 'application/json' }), 'rpcombiner_session.json');
+        setExportStatus('Session gespeichert.');
+    } catch {
+        setExportStatus('Die Session konnte nicht gespeichert werden.');
+    } finally {
+        saveSessionButton.disabled = false;
+    }
 });
 
 loadSessionButton.addEventListener('click', () => loadSessionInput.click());
@@ -561,19 +589,25 @@ loadSessionButton.addEventListener('click', () => loadSessionInput.click());
 loadSessionInput.addEventListener('change', async () => {
     const file = loadSessionInput.files[0];
     if (!file) return;
-    const text = await file.text();
     try {
-        const data = JSON.parse(text);
-        versionSelect.value = data.version;
-        authorInput.value = data.author;
-        descriptionInput.value = data.description;
-        conflictResolution = data.conflictResolution || {};
+        const data = JSON.parse(await file.text());
+        if (!data || !Array.isArray(data.files)) throw new Error('Ungültige Session');
+        const names = new Set();
         const reconstructed = [];
         for (const f of data.files) {
+            if (!f || typeof f.name !== 'string' || !f.name || names.has(f.name) || typeof f.data !== 'string') {
+                throw new Error('Ungültige Datei in Session');
+            }
+            names.add(f.name);
             const blob = base64ToBlob(f.data, 'application/zip');
             const newFile = new File([blob], f.name, { type: 'application/zip' });
             reconstructed.push(newFile);
         }
+        if (Object.hasOwn(versionPackFormatMap, data.version)) versionSelect.value = data.version;
+        authorInput.value = typeof data.author === 'string' ? data.author : '';
+        descriptionInput.value = typeof data.description === 'string' ? data.description : '';
+        conflictResolution = data.conflictResolution && typeof data.conflictResolution === 'object'
+            ? data.conflictResolution : Object.create(null);
         filesArray = reconstructed;
         previews = {};
         filePathMaps = {};
@@ -585,7 +619,10 @@ loadSessionInput.addEventListener('change', async () => {
         updateCombineState();
         updateDependencyView();
         pushHistory();
-    } catch {}
+        setExportStatus('Session geladen.');
+    } catch {
+        setExportStatus('Ungültige oder nicht lesbare Session.');
+    }
     loadSessionInput.value = '';
 });
 
@@ -605,15 +642,10 @@ function showDependencies(packName) {
     const overridden = [];
 
     allFiles.forEach(path => {
-        let isOverridden = false;
-        for (let j = idx + 1; j < filesArray.length; j++) {
-            const otherName = filesArray[j].name;
-            if ((filePathMaps[otherName] || []).includes(path)) {
-                isOverridden = true;
-                break;
-            }
-        }
-        if (isOverridden) overridden.push(path);
+        const winner = Object.hasOwn(conflictResolution, path)
+            ? conflictResolution[path]
+            : filesArray.find(file => filePathMaps[file.name]?.includes(path))?.name;
+        if (path === 'pack.mcmeta' || winner !== packName) overridden.push(path);
         else effective.push(path);
     });
 

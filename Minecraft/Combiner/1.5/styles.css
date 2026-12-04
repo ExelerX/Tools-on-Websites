@@ -438,3 +438,22 @@ body.dark-mode footer {
 .hidden {
     display: none;
 }
+
+*, *::before, *::after { box-sizing: border-box; }
+.back-link { display: inline-block; margin-bottom: .8rem; color: #155895; }
+.dark-mode .back-link { color: #a9d2ff; }
+.container header { position: relative; }
+.dark-mode-toggle { float: none; }
+.conflict-list li { flex-wrap: wrap; gap: .45rem; }
+.conflict-path, .file-name { overflow-wrap: anywhere; min-width: 0; }
+.conflict-select { max-width: 100%; }
+:focus-visible { outline: 3px solid #6d64da; outline-offset: 3px; }
+@media (max-width: 600px) {
+    .container { margin: 0; padding: 1rem; border-radius: 0; }
+    .section { margin-bottom: 1.5rem; }
+    .preset-container, .button-row { flex-wrap: wrap; }
+    .file-item, .file-item-content { min-width: 0; }
+}
+.pack-controls { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pack-controls button { min-height: 2.5rem; }
+.file-item { flex-wrap: wrap; gap: .45rem; }
